@@ -1,74 +1,83 @@
-# 📥 Descargas caducadas: plugin para Fenn
+# 📥 Downloads Cleaner: a Fenn plugin
 
-Tu carpeta Descargas por antigüedad (frescos, olvidados, caducados) con limpieza a la papelera y orden por tipo.
+Your Downloads folder by age (fresh, forgotten, expired), with cleanup to the Recycle Bin and sorting by type.
 
-*Your Downloads folder grouped by age, with one-click cleanup to the Recycle Bin and sort-by-type (undoable).*
+*[Leer en español](README.es.md)*
 
-Plugin para la notch de [Fenn](https://fenn.click) (Windows). Id del plugin: `vd-descargas`.
+Plugin for the [Fenn](https://fenn.click) notch (Windows). Plugin id: `vd-descargas`.
 
-## Qué hace
+## What it does
 
-Agrupa todo lo que hay en Descargas según cuándo lo bajaste o lo abriste por última vez:
+It groups everything in Downloads by when you downloaded it or last opened it:
 
-- 🟢 **Frescos**: menos de 7 días.
-- 🟡 **Olvidados**: de 7 días hasta el límite.
-- 🔴 **Caducados**: más de 30 días (configurable: 14, 30, 60 o 90).
+- 🟢 **Fresh**: less than 7 days.
+- 🟡 **Forgotten**: from 7 days up to the limit.
+- 🔴 **Expired**: more than 30 days (configurable: 14, 30, 60 or 90).
 
-Cada grupo muestra cuántos elementos tiene y **cuánto pesa** (las carpetas también cuentan).
+Each group shows how many items it has and **how much it weighs** (folders count too).
 
-- **Clic** en un archivo fresco u olvidado lo abre.
-- **Doble clic** en un caducado lo manda a la **papelera**.
-- **«Caducados a la papelera»**: limpia todos de una vez (con confirmación).
-- **«Ordenar por tipo»**: mueve los archivos sueltos a `Imágenes`, `Vídeos`, `Música`, `Documentos`,
-  `Comprimidos`, `Instaladores`, `Código` y `Otros`. Se salta lo que aún se está descargando, y con **↺** lo
-  devuelves todo a su sitio.
-- El tile avisa de cuántos GB caducados tienes.
+- **Click** a fresh or forgotten file to open it.
+- **Double click** an expired one to send it to the **Recycle Bin**.
+- **"Expired to Recycle Bin"**: cleans them all at once (with confirmation).
+- **"Sort by type"**: moves loose files into `Images`, `Videos`, `Music`, `Documents`,
+  `Archives`, `Installers`, `Code` and `Other` (Spanish names on a Spanish interface). It skips anything
+  still downloading, and **↺** puts it all back.
+- The tile tells you how many GB of expired files you have.
 
-## Detalles
+## Details
 
-- Nunca borra nada definitivamente: todo va a la **papelera de reciclaje**.
-- Detecta la carpeta Descargas real aunque la hayas movido a otro disco.
+- It never deletes anything permanently: everything goes to the **Recycle Bin**.
+- It finds your real Downloads folder even if you moved it to another drive.
 
-## Requisitos
+## Language
 
-- Windows 10 u 11 con [Fenn](https://fenn.click) 0.6 o posterior.
-- [Python 3.8+](https://www.python.org/downloads/windows/) disponible como `python` en el PATH.
-- Nada más: solo usa la biblioteca estándar de Python.
+The interface is in **English** and **Spanish**. It follows your Windows display language
+(Spanish if Windows is in Spanish, English otherwise), and you can switch it any time with the
+**English / Español** chips at the bottom of the plugin's page.
 
-## Instalación
+## Requirements
 
-**Desde Fenn (recomendado)**
+- Windows 10 or 11 with [Fenn](https://fenn.click) 0.6 or later.
+- [Python 3.8+](https://www.python.org/downloads/windows/) available as `python` on the PATH.
+- Nothing else: it only uses Python's standard library.
 
-1. En Fenn, abre la sección de **Plugins** y elige instalar desde un enlace de GitHub.
-2. Pega la dirección de este repositorio: `https://github.com/adrielmajo/fenn-descargas-caducadas`.
-3. Acepta el aviso: los plugins se ejecutan con tus permisos, como cualquier programa.
+## Install
 
-**A mano**
+**From Fenn (recommended)**
 
-1. Descarga el ZIP de la última versión (**Releases**) o pulsa **Code → Download ZIP**.
-2. Copia la carpeta en `%APPDATA%\Fenn\plugins\vd-descargas` (el nombre de la carpeta tiene que ser `vd-descargas`).
-3. Fenn la detecta sola en unos segundos. Si no, reinícialo.
+1. In Fenn, open **Plugins** and choose to install from a GitHub link.
+2. Paste this repository's address: `https://github.com/adrielmajo/fenn-descargas-caducadas`.
+3. Accept the notice: plugins run with your permissions, like any program.
 
-Para desinstalar, borra `%APPDATA%\Fenn\plugins\vd-descargas` y sus datos en `%APPDATA%\Fenn\plugin-data\vd-descargas`.
+**By hand**
 
-## Archivos
+1. Download the ZIP of the latest version (**Releases**) or click **Code → Download ZIP**.
+2. Copy the folder to `%APPDATA%\Fenn\plugins\vd-descargas` (the folder must be named `vd-descargas`).
+3. Fenn picks it up within a few seconds. If not, restart Fenn.
 
-| Archivo | Para qué |
+To uninstall, delete `%APPDATA%\Fenn\plugins\vd-descargas` and its data in `%APPDATA%\Fenn\plugin-data\vd-descargas`.
+
+## Files
+
+| File | What for |
 |---|---|
 | `LICENSE` | GNU GPL v3.0 |
-| `THIRD-PARTY-NOTICES.txt` | Licencia MIT del SDK `fenn.py` |
-| `fenn.py` | SDK de plugins de Fenn para Python (MIT) |
-| `main.py` | El plugin (lógica y vistas de la notch) |
-| `plugin.toml` | Manifiesto que lee Fenn (nombre, icono, comando, tamaño) |
-| `win.py` | Utilidades de Windows con ctypes (ventanas, inactividad, portapapeles, papelera) |
+| `README.es.md` | This document in Spanish |
+| `README.md` | This document |
+| `THIRD-PARTY-NOTICES.txt` | MIT license of the `fenn.py` SDK |
+| `fenn.py` | Fenn's Python plugin SDK (MIT) |
+| `i18n.py` | English / Spanish interface texts |
+| `main.py` | The plugin (logic and notch views) |
+| `plugin.toml` | Manifest Fenn reads (name, icon, command, size) |
+| `win.py` | Windows helpers with ctypes (windows, idle time, clipboard, Recycle Bin) |
 
-## Privacidad
+## Privacy
 
-Todo se queda en tu PC. No hay conexiones de red.
+Everything stays on your PC. No network connections.
 
-## Licencia
+## License
 
-Código bajo **GNU GPL v3.0** (ver [LICENSE](LICENSE)). El archivo `fenn.py` es el SDK de plugins de Fenn,
-distribuido bajo licencia MIT (ver [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)).
+Code under **GNU GPL v3.0** (see [LICENSE](LICENSE)). `fenn.py` is Fenn's plugin SDK,
+distributed under the MIT license (see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)).
 
-Plugin no oficial: no está afiliado a Fenn ni a sus autores.
+Unofficial plugin: not affiliated with Fenn or its authors.

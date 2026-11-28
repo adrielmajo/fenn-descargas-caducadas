@@ -18,6 +18,7 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):  # Fenn speaks UTF-8 JSON
         _s.reconfigure(encoding="utf-8")
     except Exception:
         pass
+import i18n
 import win
 
 app = fenn.Plugin()
@@ -37,6 +38,43 @@ CATS = {
     "Código": {".py", ".js", ".ts", ".json", ".html", ".css", ".lua", ".toml", ".yml", ".yaml", ".xml", ".sql",
                ".c", ".cpp", ".cs", ".java", ".sh", ".ps1", ".bat", ".cmd", ".ipynb"},
 }
+EN = {
+    # folder names used by "sort by type"
+    "Imágenes": "Images", "Vídeos": "Videos", "Música": "Music", "Documentos": "Documents",
+    "Comprimidos": "Archives", "Instaladores": "Installers", "Código": "Code", "Otros": "Other",
+    "Descargas": "Downloads",
+    "{mem} caducados": "{mem} expired",
+    "Todo fresco": "All fresh",
+    "{n} elementos · {sub}": "{n} items · {sub}",
+    "FRESCOS": "FRESH", "OLVIDADOS": "FORGOTTEN", "CADUCADOS": "EXPIRED",
+    "< {d} días": "< {d} days", "{a}–{b} días": "{a}–{b} days", "> {d} días": "> {d} days",
+    "Frescos": "Fresh", "Olvidados": "Forgotten", "Caducados": "Expired",
+    "Clic: abrir": "Click: open",
+    "Clic dos veces: a la papelera": "Click twice: Recycle Bin",
+    "Pulsa otra vez para mandarlo a la papelera": "Click again to send it to the Recycle Bin",
+    "sin abrir desde hace {t}": "not opened for {t}",
+    " · carpeta": " · folder",
+    "Nada en este grupo.": "Nothing in this group.",
+    "¿Seguro? Pulsa otra vez": "Sure? Click again",
+    "Caducados a la papelera ({mem})": "Expired to Recycle Bin ({mem})",
+    "¿Ordenar? Pulsa otra vez": "Sort? Click again",
+    "Ordenar por tipo": "Sort by type",
+    "Deshacer el último orden": "Undo the last sort",
+    "Abrir Descargas": "Open Downloads",
+    "Caducado tras": "Expired after",
+    "{d} días": "{d} days",
+    "Volver a mirar": "Scan again",
+    "Devueltos {n} archivos a su sitio.": "Moved {n} files back where they were.",
+    "{n} elementos ({mem}) a la papelera.": "{n} items ({mem}) sent to the Recycle Bin.",
+    "No se pudo mover todo a la papelera.": "Couldn't move everything to the Recycle Bin.",
+    "Ordenados {n} archivos en carpetas por tipo. Puedes deshacerlo con ↺.":
+        "Sorted {n} files into folders by type. You can undo it with ↺.",
+    "{name} a la papelera.": "{name} sent to the Recycle Bin.",
+    "No se pudo borrar {name}.": "Couldn't delete {name}.",
+}
+T = i18n.Lang(app, EN)
+# sort folders in both languages, so switching language never re-sorts them
+FOLDERS = set(CATS) | {"Otros"} | {EN[c] for c in list(CATS) + ["Otros"]}
 PARTIAL = {".crdownload", ".part", ".tmp", ".download", ".partial", ".opdownload"}
 UNDO = os.path.join(app.data_dir, "deshacer.json")
 
@@ -88,7 +126,7 @@ def scan():
                 continue
             st = e.stat()
             is_dir = e.is_dir()
-            if is_dir and e.name in CATS or e.name == "Otros":
+            if is_dir and e.name in FOLDERS:
                 continue
             # st_ctime on Windows = when it was downloaded; st_atime = last opened (if tracked).
             used = max(st.st_ctime, st.st_atime if not is_dir else st.st_mtime)
@@ -111,8 +149,8 @@ def category(name):
     ext = os.path.splitext(name)[1].lower()
     for c, exts in CATS.items():
         if ext in exts:
-            return c
-    return "Otros"
+            return T(c)
+    return T("Otros")
 
 
 def unique(dest):
@@ -161,7 +199,7 @@ def undo_sort():
                 n += 1
         except OSError:
             pass
-    for c in list(CATS) + ["Otros"]:
+    for c in FOLDERS:
         d = os.path.join(DL, c)
         try:
             if os.path.isdir(d) and not os.listdir(d):
@@ -184,8 +222,8 @@ def draw():
     app.tile(fenn.row([
         fenn.icon("download-simple", size=26, color="orange" if g2["size"] > 1 << 30 else "accent"),
         fenn.column([
-            fenn.text("Descargas", size="small", color="dim", bold=True),
-            fenn.text(f"{win.size_txt(g2['size'])} caducados" if g2["n"] else "Todo fresco", wrap=False),
+            fenn.text(T("Descargas"), size="small", color="dim", bold=True),
+            fenn.text(T("{mem} caducados", mem=win.size_txt(g2['size'])) if g2["n"] else T("Todo fresco"), wrap=False),
         ], gap=0),
     ], gap=8, align="center"))
 
@@ -194,21 +232,21 @@ def draw():
         return fenn.card([
             fenn.text(title, size="small", color="dim", bold=True),
             fenn.text(win.size_txt(d["size"]), size="title", bold=True, color=color),
-            fenn.text(f"{d['n']} elementos · {sub}", size="small", color="faint"),
+            fenn.text(T("{n} elementos · {sub}", n=d['n'], sub=sub), size="small", color="faint"),
         ], padding=10, gap=2)
 
     kids = []
     if time.time() < note["until"]:
         kids.append(fenn.card([fenn.text(note["text"], size="small", color="accent", wrap=True)], padding=8))
     kids.append(fenn.grid(3, [
-        card(0, "FRESCOS", f"< {FRESH} días", "green"),
-        card(1, "OLVIDADOS", f"{FRESH}–{exp} días", "yellow"),
-        card(2, "CADUCADOS", f"> {exp} días", "red"),
+        card(0, T("FRESCOS"), T("< {d} días", d=FRESH), "green"),
+        card(1, T("OLVIDADOS"), T("{a}–{b} días", a=FRESH, b=exp), "yellow"),
+        card(2, T("CADUCADOS"), T("> {d} días", d=exp), "red"),
     ], gap=8))
     kids.append(fenn.row([
-        fenn.chips("tab", ["Frescos", "Olvidados", "Caducados"], view["tab"]),
+        fenn.chips("tab", [T("Frescos"), T("Olvidados"), T("Caducados")], view["tab"]),
         fenn.spacer(),
-        fenn.text("Clic: abrir" if view["tab"] < 2 else "Clic dos veces: a la papelera",
+        fenn.text(T("Clic: abrir") if view["tab"] < 2 else T("Clic dos veces: a la papelera"),
                   size="small", color="faint"),
     ], align="center"))
     shown = [f for f in files if f["g"] == view["tab"]][:25]
@@ -216,32 +254,34 @@ def draw():
         rows = []
         for f in shown:
             key = "f:" + f["name"]
-            sub = ("Pulsa otra vez para mandarlo a la papelera" if armed(key) else
-                   f"sin abrir desde hace {win.ago(f['age'])}" + (" · carpeta" if f["dir"] else ""))
+            sub = (T("Pulsa otra vez para mandarlo a la papelera") if armed(key) else
+                   T("sin abrir desde hace {t}", t=win.ago(f['age'])) + (T(" · carpeta") if f["dir"] else ""))
             rows.append(fenn.item(key, f["name"], subtitle=sub, trailing=win.size_txt(f["size"]),
                                   icon="warning-circle" if armed(key) else ("folder" if f["dir"] else "file"),
                                   selected=armed(key)))
         kids.append(fenn.list_view(rows))
     else:
-        kids.append(fenn.text("Nada en este grupo.", color="faint"))
+        kids.append(fenn.text(T("Nada en este grupo."), color="faint"))
     btns = []
     if g2["n"]:
         btns.append(fenn.button("purgar", icon="trash", primary=armed("purgar"),
-                                label=("¿Seguro? Pulsa otra vez" if armed("purgar") else
-                                       f"Caducados a la papelera ({win.size_txt(g2['size'])})")))
+                                label=(T("¿Seguro? Pulsa otra vez") if armed("purgar") else
+                                       T("Caducados a la papelera ({mem})", mem=win.size_txt(g2['size'])))))
     btns.append(fenn.button("ordenar", icon="folders", primary=armed("ordenar"),
-                            label="¿Ordenar? Pulsa otra vez" if armed("ordenar") else "Ordenar por tipo"))
+                            label=T("¿Ordenar? Pulsa otra vez") if armed("ordenar") else T("Ordenar por tipo")))
     if os.path.exists(UNDO):
-        btns.append(fenn.button("deshacer", icon="arrow-counter-clockwise", tooltip="Deshacer el último orden"))
-    btns += [fenn.spacer(), fenn.button("carpeta", icon="folder-open", tooltip="Abrir Descargas")]
+        btns.append(fenn.button("deshacer", icon="arrow-counter-clockwise", tooltip=T("Deshacer el último orden")))
+    btns += [fenn.spacer(), fenn.button("carpeta", icon="folder-open", tooltip=T("Abrir Descargas"))]
     kids.append(fenn.row(btns, align="center", gap=6))
     kids.append(fenn.divider())
     kids.append(fenn.row([
-        fenn.text("Caducado tras", size="small", color="dim"),
-        fenn.chips("dias", [f"{d} días" for d in OPTS], OPTS.index(exp) if exp in OPTS else 1),
+        fenn.text(T("Caducado tras"), size="small", color="dim"),
+        fenn.chips("dias", [T("{d} días", d=d) for d in OPTS], OPTS.index(exp) if exp in OPTS else 1),
+        fenn.spacer(),
+        T.chips(),
     ], align="center", gap=8))
     app.page(fenn.column(kids, gap=8, scroll=True), actions=[
-        {"id": "refrescar", "icon": "arrow-clockwise", "tooltip": "Volver a mirar"}])
+        {"id": "refrescar", "icon": "arrow-clockwise", "tooltip": T("Volver a mirar")}])
 
 
 def run_bg(fn):
@@ -266,7 +306,7 @@ def _(e):
     elif i == "carpeta":
         app.open(DL)
     elif i == "deshacer":
-        run_bg(lambda: say(f"Devueltos {undo_sort()} archivos a su sitio."))
+        run_bg(lambda: say(T("Devueltos {n} archivos a su sitio.", n=undo_sort())))
     elif i in ("purgar", "ordenar"):
         if armed(i):
             pending["id"] = ""
@@ -275,12 +315,13 @@ def _(e):
                     with lock:
                         victims = [f for f in data["files"] if f["g"] == 2]
                     ok = win.recycle([f["path"] for f in victims])
-                    say(f"{len(victims)} elementos ({win.size_txt(sum(f['size'] for f in victims))}) a la papelera."
-                        if ok else "No se pudo mover todo a la papelera.")
+                    say(T("{n} elementos ({mem}) a la papelera.", n=len(victims),
+                          mem=win.size_txt(sum(f['size'] for f in victims)))
+                        if ok else T("No se pudo mover todo a la papelera."))
                 run_bg(purge)
             else:
-                run_bg(lambda: say(f"Ordenados {sort_files()} archivos en carpetas por tipo. "
-                                   "Puedes deshacerlo con ↺."))
+                run_bg(lambda: say(T("Ordenados {n} archivos en carpetas por tipo. Puedes deshacerlo con ↺.",
+                                     n=sort_files())))
         else:
             pending.update(id=i, until=time.time() + 5)
     elif i.startswith("f:"):
@@ -293,11 +334,14 @@ def _(e):
             if armed(i):
                 pending["id"] = ""
                 ok = win.recycle([f["path"]])
-                say(f"{name} a la papelera." if ok else f"No se pudo borrar {name}.")
+                say(T("{name} a la papelera.", name=name) if ok else T("No se pudo borrar {name}.", name=name))
                 run_bg(lambda: None)
             else:
                 pending.update(id=i, until=time.time() + 5)
     draw()
+
+
+T.on_change(lambda: draw())
 
 
 @app.on_message("page_open")

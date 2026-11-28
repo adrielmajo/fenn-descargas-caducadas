@@ -7,4 +7,4 @@ run = ["python", "main.py"]
 page_size = [560, 480]
 description = "Sorts your Downloads by age, shows what old files weigh, and sends them to the Recycle Bin or into folders."
 author = "Vice Desk"
-version = "1.0.0"
+version = "1.1.0"
