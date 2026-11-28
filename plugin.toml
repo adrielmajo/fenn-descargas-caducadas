@@ -1,10 +1,10 @@
 # Descargas caducadas: la carpeta Descargas por antigüedad, con limpieza y orden.
 id = "vd-descargas"
-name = "Descargas caducadas"
+name = "Downloads Cleaner"
 icon = "download-simple"
 size = "wide"
 run = ["python", "main.py"]
 page_size = [560, 480]
-description = "Agrupa Descargas en frescos, olvidados y caducados con lo que pesa cada grupo. Manda lo caducado a la papelera con dos clics u ordena los archivos sueltos en carpetas por tipo (se puede deshacer)."
+description = "Sorts your Downloads by age, shows what old files weigh, and sends them to the Recycle Bin or into folders."
 author = "Vice Desk"
 version = "1.0.0"
